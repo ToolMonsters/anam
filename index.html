@@ -2,270 +2,795 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Campaign Feedback Dashboard</title>
+  <title>Anam - Campaign Feedback Dashboard</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link href="https://fonts.googleapis.com/css?family=Roboto:400,500,700" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
-  <link rel="icon" href="favicon.png" type="image/svg+xml">
-  <link rel="icon" href="favicon-32.png" sizes="32x32">
-  <link rel="icon" href="favicon-16.png" sizes="16x16">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <style>
-    :root { --primary:#aeaeae; --secondary:#000000; --accent:#000000; --bg:#000000; --surface:#FFFFFF; --text:#000000; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family:'Roboto',sans-serif; background:var(--bg); color:var(--text); padding:1rem; }
-    header { position:relative; display:flex; align-items:center; justify-content:center; background:var(--primary); color:var(--surface); padding:1rem 0; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.2);}
-    header .logo { position:absolute; left:1rem; top:50%; transform:translateY(-50%); width:130px; height:auto;}
-    header h1 { font-weight:700; font-size:1.75rem; }
-    header p { opacity:.85; margin-top:.25rem; }
-    .grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(320px,1fr)); gap:1rem; margin-top:1rem; }
-    .card { background:var(--surface); border-radius:8px; padding:1rem; box-shadow:0 4px 12px rgba(0,0,0,0.1); transition:transform .2s, box-shadow .2s; }
-    .card:hover { transform:translateY(-4px); box-shadow:0 8px 20px rgba(0,0,0,0.15); }
-    .card h3 { color:var(--secondary); margin-bottom:.75rem; font-weight:500; }
-    .table-container { overflow-x:auto; margin-bottom:.75rem; }
-    table { width:100%; border-collapse:collapse; font-size:.9rem; }
-    th,td { text-align:left; padding:.5rem; border-bottom:1px solid #ddd; }
-    th { background:var(--bg); }
-    ul { list-style:inside disc; font-size:.9rem; margin-bottom:.75rem; padding-left:.5rem; }
-    ul li { margin-bottom:.5rem; }
-    canvas { display:block; width:100%; height:250px; }
+    :root { 
+      --bg-primary: #0A0A0A;
+      --bg-secondary: #141414;
+      --bg-card: #1A1A1A;
+      --bg-hover: #242424;
+      --text-primary: #FFFFFF;
+      --text-secondary: #9CA3AF;
+      --text-muted: #6B7280;
+      --accent-green: #10B981;
+      --accent-blue: #3B82F6;
+      --accent-purple: #8B5CF6;
+      --accent-yellow: #F59E0B;
+      --border: #2D2D2D;
+      --gradient: linear-gradient(135deg, #10B981 0%, #3B82F6 100%);
+    }
+    
+    * { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+    }
+    
+    body { 
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; 
+      background: var(--bg-primary); 
+      color: var(--text-primary); 
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    
+    header { 
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 3rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .logo-section {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    
+    .logo {
+      font-size: 2rem;
+      font-weight: 700;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .badge-lab {
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      padding: 0.25rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+    }
+    
+    header h1 { 
+      font-weight: 600;
+      font-size: 1.5rem;
+      margin-top: 1rem;
+      color: var(--text-primary);
+    }
+    
+    header .subtitle {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      margin-top: 0.25rem;
+    }
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+    
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover {
+      background: var(--bg-hover);
+      transform: translateY(-2px);
+      border-color: var(--accent-green);
+    }
+    
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--gradient);
+    }
+    
+    .stat-value {
+      font-size: 2.25rem;
+      font-weight: 700;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1;
+    }
+    
+    .stat-label {
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      margin-top: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    
+    .grid { 
+      display: grid; 
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); 
+      gap: 1.5rem; 
+    }
+    
+    .card { 
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px; 
+      padding: 1.75rem; 
+      transition: all 0.3s ease;
+    }
+    
+    .card:hover { 
+      background: var(--bg-hover);
+      border-color: var(--text-muted);
+    }
+    
+    .card h3 { 
+      color: var(--text-primary);
+      margin-bottom: 1.25rem; 
+      font-weight: 600; 
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .card h3 .icon {
+      font-size: 1.25rem;
+    }
+    
+    table { 
+      width: 100%; 
+      border-collapse: collapse;
+    }
+    
+    th, td { 
+      text-align: left; 
+      padding: 0.75rem; 
+      border-bottom: 1px solid var(--border);
+      font-size: 0.875rem;
+    }
+    
+    th { 
+      color: var(--text-muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+    
+    td {
+      color: var(--text-secondary);
+    }
+    
+    tr:hover td {
+      color: var(--text-primary);
+    }
+    
+    .percentage {
+      font-weight: 600;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    ul { 
+      list-style: none;
+      padding: 0;
+    }
+    
+    ul li { 
+      padding: 0.875rem;
+      margin-bottom: 0.5rem;
+      background: var(--bg-secondary);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    ul li:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border-color: var(--text-muted);
+      transform: translateX(4px);
+    }
+    
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.625rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+    }
+    
+    .badge-success { 
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+    }
+    
+    .badge-warning { 
+      border-color: var(--accent-yellow);
+      color: var(--accent-yellow);
+    }
+    
+    .badge-info { 
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+    
+    .badge-danger { 
+      border-color: #EF4444;
+      color: #EF4444;
+    }
+    
+    canvas { 
+      display: block; 
+      width: 100%; 
+      max-height: 280px;
+      margin-top: 1.5rem;
+    }
+    
+    .keywords-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+    
+    .keyword-tag {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.875rem;
+      border-radius: 20px;
+      font-size: 0.825rem;
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    
+    .keyword-tag:hover {
+      background: var(--gradient);
+      color: var(--text-primary);
+      border-color: transparent;
+      transform: scale(1.05);
+    }
+    
+    .keyword-count {
+      color: var(--text-muted);
+      margin-left: 0.5rem;
+      font-weight: 500;
+    }
+    
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    
+    .view-toggle {
+      display: flex;
+      gap: 0.5rem;
+      background: var(--bg-secondary);
+      padding: 0.25rem;
+      border-radius: 8px;
+    }
+    
+    .toggle-btn {
+      padding: 0.5rem 1rem;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .toggle-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+    
+    @media (max-width: 768px) {
+      .container { padding: 1rem; }
+      .grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .stat-value { font-size: 1.75rem; }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <img src="logo.png" alt="Company Logo" class="logo">
-    <div>
-      <h1>Anam</h1>
-      <p>Campaign Feedback Dashboard</p>
-    </div>
-  </header>
+  <div class="container">
+    <header>
+      <div>
+        <img src="logo.png" alt="Anam" style="height: 40px; width: auto; margin-bottom: 1rem;">
+        <h1>Campaign Feedback Dashboard</h1>
+      </div>
+    </header>
 
-  <div class="grid">
-    <!-- Top 5 Countries -->
-    <div class="card">
-      <h3>Top 5 Countries (% of comments)</h3>
-      <div class="table-container">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value">2,131</div>
+        <div class="stat-label">Total Responses</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">31.7%</div>
+        <div class="stat-label">Interest Rate</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">67</div>
+        <div class="stat-label">Countries</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">803</div>
+        <div class="stat-label">AI Mentions</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">46.3%</div>
+        <div class="stat-label">C-Level Engagement</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Geographic Distribution -->
+      <div class="card">
+        <h3><span class="icon">🌍</span> Geographic Distribution</h3>
         <table>
-          <thead><tr><th>Rank</th><th>Country</th><th>% of Total</th></tr></thead>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Country</th>
+              <th>Responses</th>
+              <th>Share</th>
+            </tr>
+          </thead>
           <tbody>
-            <tr><td>1</td><td>United States</td><td>21.3%</td></tr>
-            <tr><td>2</td><td>United Kingdom</td><td>8.8%</td></tr>
-            <tr><td>3</td><td>Canada</td><td>3.8%</td></tr>
-            <tr><td>4</td><td>France</td><td>3.6%</td></tr>
-            <tr><td>5</td><td>Nigeria</td><td>2.9%</td></tr>
+            <tr><td>1</td><td>United States</td><td>519</td><td class="percentage">24.4%</td></tr>
+            <tr><td>2</td><td>India</td><td>233</td><td class="percentage">10.9%</td></tr>
+            <tr><td>3</td><td>Pakistan</td><td>150</td><td class="percentage">7.0%</td></tr>
+            <tr><td>4</td><td>United Kingdom</td><td>146</td><td class="percentage">6.9%</td></tr>
+            <tr><td>5</td><td>Canada</td><td>90</td><td class="percentage">4.2%</td></tr>
+            <tr><td>6</td><td>Israel</td><td>48</td><td class="percentage">2.3%</td></tr>
+            <tr><td>7</td><td>Germany</td><td>45</td><td class="percentage">2.1%</td></tr>
           </tbody>
         </table>
+        <canvas id="geoChart"></canvas>
       </div>
-      <canvas id="geoChart"></canvas>
-    </div>
 
-    <!-- Feedback Distribution -->
-    <div class="card">
-      <h3>Feedback Distribution</h3>
-      <ul>
-        <li>None – 55.4%</li>
-        <li>Interest – 33.6%</li>
-        <li>Criticism – 8.1%</li>
-        <li>Feature – 2.9%</li>
-      </ul>
-      <canvas id="feedbackChart"></canvas>
-    </div>
+      <!-- Feedback Analysis -->
+      <div class="card">
+        <h3><span class="icon">📊</span> Feedback Distribution</h3>
+        <ul>
+          <li>
+            <span>Neutral Response</span>
+            <div>
+              <span class="percentage">54.8%</span>
+              <span class="badge badge-info">1,168</span>
+            </div>
+          </li>
+          <li>
+            <span>Interest Shown</span>
+            <div>
+              <span class="percentage">31.7%</span>
+              <span class="badge badge-success">676</span>
+            </div>
+          </li>
+          <li>
+            <span>Constructive Criticism</span>
+            <div>
+              <span class="percentage">6.8%</span>
+              <span class="badge badge-warning">145</span>
+            </div>
+          </li>
+          <li>
+            <span>Feature Requests</span>
+            <div>
+              <span class="percentage">6.6%</span>
+              <span class="badge badge-danger">141</span>
+            </div>
+          </li>
+        </ul>
+        <canvas id="feedbackChart"></canvas>
+      </div>
 
-    <!-- Roles / Seniority Breakdown -->
-    <div class="card">
-      <h3>Roles / Seniority Breakdown</h3>
-      <ul>
-        <li>C-level – 49.0%</li>
-        <li>Individual Contributor – 42.0%</li>
-        <li>Manager – 6.1%</li>
-        <li>VP/Director – 2.9%</li>
-      </ul>
-      <canvas id="rolesChart"></canvas>
-    </div>
+      <!-- Seniority Breakdown -->
+      <div class="card">
+        <h3><span class="icon">👔</span> Seniority Level Analysis</h3>
+        <ul>
+          <li>
+            <span>C-Level / Founders</span>
+            <span class="percentage">46.3%</span>
+          </li>
+          <li>
+            <span>Other / Unspecified</span>
+            <span class="percentage">20.9%</span>
+          </li>
+          <li>
+            <span>Individual Contributors</span>
+            <span class="percentage">11.2%</span>
+          </li>
+          <li>
+            <span>Managers</span>
+            <span class="percentage">10.0%</span>
+          </li>
+          <li>
+            <span>VP / Directors</span>
+            <span class="percentage">6.6%</span>
+          </li>
+          <li>
+            <span>Senior ICs</span>
+            <span class="percentage">5.1%</span>
+          </li>
+        </ul>
+        <canvas id="rolesChart"></canvas>
+      </div>
 
-    <!-- Industry Engagement -->
-    <div class="card">
-      <h3>Industry Engagement</h3>
-      <ul>
-        <li><strong>Marketing & Advertising</strong> – 14.7%</li>
-        <li><strong>Computer Software</strong> – 13.0%</li>
-        <li><strong>Information Technology & Services</strong> – 10.2%</li>
-        <li><strong>Management Consulting</strong> – 6.4%</li>
-        <li><strong>Marketing Services</strong> – 4.5%</li>
-      </ul>
-      <canvas id="industryChart"></canvas>
-    </div>
+      <!-- Industry Breakdown -->
+      <div class="card">
+        <h3><span class="icon">🏢</span> Industry Engagement</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Industry</th>
+              <th>Share</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Computer Software</td><td class="percentage">26.1%</td></tr>
+            <tr><td>Marketing & Advertising</td><td class="percentage">13.0%</td></tr>
+            <tr><td>IT Services</td><td class="percentage">9.7%</td></tr>
+            <tr><td>Management Consulting</td><td class="percentage">7.5%</td></tr>
+            <tr><td>Financial Services</td><td class="percentage">2.6%</td></tr>
+            <tr><td>Professional Training</td><td class="percentage">2.3%</td></tr>
+            <tr><td>Staffing & Recruiting</td><td class="percentage">1.4%</td></tr>
+          </tbody>
+        </table>
+        <canvas id="industryChart"></canvas>
+      </div>
 
-    <!-- Strategic Keyword Mentions -->
-    <div class="card">
-      <h3>Strategic Keyword Mentions</h3>
-      <ul>
-        <li>Objection handling</li>
-        <li>Sales pitch practice</li>
-        <li>Tough questions</li>
-        <li>Buyer trust</li>
-        <li>Digital twin</li>
-        <li>Realistic scenarios</li>
-        <li>Avatar simulation</li>
-        <li>Sales enablement</li>
-        <li>Communication clarity</li>
-        <li>Skill development</li>
-      </ul>
-    </div>
+      <!-- Company Size -->
+      <div class="card">
+        <h3><span class="icon">📈</span> Company Size Distribution</h3>
+        <ul>
+          <li>
+            <span>Startups (2-10)</span>
+            <span class="percentage">31.9%</span>
+          </li>
+          <li>
+            <span>Small (11-50)</span>
+            <span class="percentage">17.3%</span>
+          </li>
+          <li>
+            <span>Medium (51-200)</span>
+            <span class="percentage">8.8%</span>
+          </li>
+          <li>
+            <span>Solo (0-1)</span>
+            <span class="percentage">8.2%</span>
+          </li>
+          <li>
+            <span>Enterprise (10,001+)</span>
+            <span class="percentage">5.5%</span>
+          </li>
+        </ul>
+        <canvas id="sizeChart"></canvas>
+      </div>
 
-    <!-- Themes Detected -->
-    <div class="card">
-      <h3>Themes Detected</h3>
-      <ul>
-        <li>Practicing real-life sales objections and questions</li>
-        <li>Building trust and credibility in meetings</li>
-        <li>Using digital twins/avatars for sales training</li>
-        <li>Importance of human interaction in sales</li>
-        <li>Automating repetitive sales coaching</li>
-        <li>Preparing for price and ROI objections</li>
-        <li>Using tech for high-stakes meeting prep</li>
-      </ul>
-    </div>
+      <!-- Keyword Analysis -->
+      <div class="card">
+        <h3><span class="icon">🔑</span> Trending Keywords & Topics</h3>
+        <div class="keywords-grid">
+          <span class="keyword-tag">AI <span class="keyword-count">803</span></span>
+          <span class="keyword-tag">Human <span class="keyword-count">243</span></span>
+          <span class="keyword-tag">Avatar <span class="keyword-count">148</span></span>
+          <span class="keyword-tag">Sales <span class="keyword-count">115</span></span>
+          <span class="keyword-tag">Training <span class="keyword-count">106</span></span>
+          <span class="keyword-tag">Interaction <span class="keyword-count">97</span></span>
+          <span class="keyword-tag">Customer <span class="keyword-count">82</span></span>
+          <span class="keyword-tag">Bot <span class="keyword-count">81</span></span>
+          <span class="keyword-tag">Voice <span class="keyword-count">59</span></span>
+          <span class="keyword-tag">Pitch <span class="keyword-count">56</span></span>
+          <span class="keyword-tag">Automation <span class="keyword-count">47</span></span>
+          <span class="keyword-tag">Demo <span class="keyword-count">37</span></span>
+          <span class="keyword-tag">Digital Twin <span class="keyword-count">33</span></span>
+          <span class="keyword-tag">Practice <span class="keyword-count">35</span></span>
+          <span class="keyword-tag">Realistic <span class="keyword-count">27</span></span>
+        </div>
+      </div>
 
-    <!-- Key Feature Requests -->
-    <div class="card">
-      <h3>Key Feature Requests</h3>
-      <ul>
-        <li>More realistic objection simulations</li>
-        <li>Integration with sales tools</li>
-        <li>Automated "CEO grilling" for reps</li>
-        <li>Customizable scenarios for industries</li>
-        <li>Clear feedback on communication skills</li>
-        <li>Progress analytics for users</li>
-        <li>Option for live coaching review</li>
-      </ul>
-    </div>
+      <!-- What Excites Users -->
+      <div class="card">
+        <h3><span class="icon">✨</span> Key Interest Drivers</h3>
+        <ul>
+          <li>Real-time generation feels natural</li>
+          <li>One-photo onboarding process</li>
+          <li>Sub-second latency conversations</li>
+          <li>Human-like AI interactions</li>
+          <li>Sales training applications</li>
+          <li>Digital twin potential</li>
+          <li>Breaking the uncanny valley</li>
+        </ul>
+      </div>
 
-    <!-- Main Criticisms -->
-    <div class="card">
-      <h3>Main Criticisms</h3>
-      <ul>
-        <li>Simulated answers aren’t always deep enough</li>
-        <li>Avatars can feel impersonal</li>
-        <li>Some technical bugs (connection, voice)</li>
-        <li>Not all sales objections are realistic yet</li>
-        <li>Not every industry is ready for automation</li>
-      </ul>
-    </div>
+      <!-- Areas for Improvement -->
+      <div class="card">
+        <h3><span class="icon">⚠️</span> Improvement Areas</h3>
+        <ul>
+          <li>Lip sync refinement needed</li>
+          <li>Eye movement naturalness</li>
+          <li>Response timing delays</li>
+          <li>Still "obviously AI" for some</li>
+          <li>Consent & persona concerns</li>
+          <li>Expression change fluidity</li>
+        </ul>
+      </div>
 
-    <!-- User Recommendations -->
-    <div class="card">
-      <h3>User Recommendations</h3>
-      <ul>
-        <li>Practice tough sales conversations with digital twins</li>
-        <li>Combine automated practice with live feedback</li>
-        <li>Focus on handling objections, not just pitching</li>
-        <li>Track progress with analytics</li>
-        <li>Use automation for practice, but keep live review for final steps</li>
-      </ul>
-    </div>
+      <!-- Feature Requests -->
+      <div class="card">
+        <h3><span class="icon">💡</span> Top Feature Requests</h3>
+        <ul>
+          <li>Enhanced persona safeguards</li>
+          <li>Business tool integrations</li>
+          <li>Natural timing variations</li>
+          <li>Industry customizations</li>
+          <li>Conversation analytics</li>
+          <li>Multi-language support</li>
+          <li>API access</li>
+        </ul>
+      </div>
 
-    <!-- User Expectations -->
-    <div class="card">
-      <h3>User Expectations</h3>
-      <ul>
-        <li>Realistic simulations like real buyers</li>
-        <li>Actionable feedback after practice</li>
-        <li>Easy integration with sales tech tools</li>
-        <li>Confidence boost for important presentations</li>
-        <li>Fast onboarding and training materials</li>
-      </ul>
+      <!-- Use Cases -->
+      <div class="card">
+        <h3><span class="icon">🎯</span> Primary Use Cases</h3>
+        <ul>
+          <li>Sales training & objection handling</li>
+          <li>Customer service automation</li>
+          <li>Virtual presentations</li>
+          <li>Educational content</li>
+          <li>HR onboarding</li>
+          <li>Marketing personalization</li>
+          <li>Product demonstrations</li>
+          <li>Virtual consultations</li>
+        </ul>
+      </div>
     </div>
   </div>
 
   <script>
-    const style = getComputedStyle(document.documentElement);
-    const palette = {
-      primary:   style.getPropertyValue('--primary').trim(),
-      secondary: style.getPropertyValue('--secondary').trim(),
-      accent:    style.getPropertyValue('--accent').trim()
-    };
-
-    function makeGradient(ctx, color) {
-      const grad = ctx.createLinearGradient(0, 0, 0, ctx.canvas.height);
-      grad.addColorStop(0, color + 'CC');
-      grad.addColorStop(0.7, color + '88');
-      grad.addColorStop(1, color + '33');
-      return grad;
-    }
-
-    const commonOptions = {
+    Chart.defaults.color = '#6B7280';
+    Chart.defaults.borderColor = '#2D2D2D';
+    Chart.defaults.font.family = 'Inter, -apple-system, BlinkMacSystemFont, sans-serif';
+    
+    const chartOptions = {
+      responsive: true,
+      maintainAspectRatio: false,
       plugins: {
-        datalabels: {
-          color: palette.accent,
-          anchor: 'end',
-          align: 'top',
-          font: { weight: 'bold', size: 12 },
-          formatter: v => v + '%'
-        },
         legend: { display: false },
         tooltip: {
-          backgroundColor: palette.primary,
-          titleColor: '#FFF',
-          bodyColor: '#FFF',
-          cornerRadius: 4,
-          padding: 8
-        }
-      },
-      animation: { duration: 1000, easing: 'easeOutQuart' },
-      scales: {
-        x: { ticks: { color: palette.accent }, grid: { display: false } },
-        y: {
-          beginAtZero: true,
-          ticks: { color: palette.accent, callback: v => v + '%' },
-          grid: { color: 'rgba(0,0,0,0.05)' }
+          backgroundColor: 'rgba(26, 26, 26, 0.95)',
+          titleColor: '#FFFFFF',
+          bodyColor: '#9CA3AF',
+          borderColor: '#2D2D2D',
+          borderWidth: 1,
+          cornerRadius: 8,
+          padding: 12,
+          displayColors: false
         }
       }
     };
 
-    function createBar(id, labels, data, color) {
-      const ctx = document.getElementById(id).getContext('2d');
-      new Chart(ctx, {
-        type: 'bar',
-        plugins: [ChartDataLabels],
-        data: { labels, datasets: [{ data, backgroundColor: makeGradient(ctx, color), borderColor: color, borderWidth: 2, borderRadius: 6 }] },
-        options: commonOptions
-      });
-    }
-
-    function createDoughnut(id, labels, data, colors) {
-      const ctx = document.getElementById(id).getContext('2d');
-      new Chart(ctx, {
-        type: 'doughnut',
-        plugins: [ChartDataLabels],
-        data: { labels, datasets: [{ data, backgroundColor: colors, hoverOffset: 8 }] },
-        options: {
-          ...commonOptions,
-          cutout: '60%',
-          plugins: {
-            ...commonOptions.plugins,
-            legend: { display: true, position: 'bottom', labels: { color: palette.accent } }
+    // Geographic Chart
+    new Chart(document.getElementById('geoChart'), {
+      type: 'bar',
+      data: {
+        labels: ['USA', 'India', 'Pakistan', 'UK', 'Canada'],
+        datasets: [{
+          data: [24.4, 10.9, 7.0, 6.9, 4.2],
+          backgroundColor: 'rgba(16, 185, 129, 0.8)',
+          borderColor: '#10B981',
+          borderWidth: 1,
+          borderRadius: 6
+        }]
+      },
+      options: {
+        ...chartOptions,
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: { color: 'rgba(45, 45, 45, 0.5)' },
+            ticks: { 
+              color: '#6B7280',
+              callback: v => v + '%'
+            }
+          },
+          x: {
+            grid: { display: false },
+            ticks: { color: '#9CA3AF' }
           }
         }
-      });
-    }
+      }
+    });
 
-    // Data arrays
-    const geoLabels = ["United States", "United Kingdom", "Canada", "France", "Nigeria"];
-    const geoValues = [21.3, 8.8, 3.8, 3.6, 2.9];
-    const fbLabels  = ["None", "Interest", "Criticism", "Feature"];
-    const fbValues  = [55.4, 33.6, 8.1, 2.9];
-    const roleLabels= ["C-level", "Individual Contributor", "Manager", "VP/Director"];
-    const roleValues= [49.0, 42.0, 6.1, 2.9];
-    const industryLabels = ["Marketing & Advertising", "Computer Software", "Information Technology & Services", "Management Consulting", "Marketing Services"];
-    const industryValues = [14.7, 13.0, 10.2, 6.4, 4.5];
+    // Feedback Chart
+    new Chart(document.getElementById('feedbackChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Neutral', 'Interest', 'Criticism', 'Features'],
+        datasets: [{
+          data: [54.8, 31.7, 6.8, 6.6],
+          backgroundColor: [
+            'rgba(59, 130, 246, 0.8)',
+            'rgba(16, 185, 129, 0.8)',
+            'rgba(245, 158, 11, 0.8)',
+            'rgba(239, 68, 68, 0.8)'
+          ],
+          borderColor: [
+            '#3B82F6',
+            '#10B981',
+            '#F59E0B',
+            '#EF4444'
+          ],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        ...chartOptions,
+        cutout: '70%'
+      }
+    });
 
-    window.addEventListener('DOMContentLoaded', () => {
-      createBar('geoChart', geoLabels, geoValues, palette.primary);
-      createDoughnut('feedbackChart', fbLabels, fbValues, [palette.primary,palette.secondary,palette.accent,'#888']);
-      createBar('rolesChart', roleLabels, roleValues, palette.accent);
-      createBar('industryChart', industryLabels, industryValues, palette.primary);
+    // Roles Chart
+    new Chart(document.getElementById('rolesChart'), {
+      type: 'bar',
+      data: {
+        labels: ['C-Level', 'Other', 'ICs', 'Managers', 'VP/Dir', 'Senior'],
+        datasets: [{
+          data: [46.3, 20.9, 11.2, 10.0, 6.6, 5.1],
+          backgroundColor: 'rgba(139, 92, 246, 0.8)',
+          borderColor: '#8B5CF6',
+          borderWidth: 1,
+          borderRadius: 6
+        }]
+      },
+      options: {
+        ...chartOptions,
+        indexAxis: 'y',
+        scales: {
+          x: {
+            beginAtZero: true,
+            grid: { color: 'rgba(45, 45, 45, 0.5)' },
+            ticks: { 
+              color: '#6B7280',
+              callback: v => v + '%'
+            }
+          },
+          y: {
+            grid: { display: false },
+            ticks: { color: '#9CA3AF' }
+          }
+        }
+      }
+    });
+
+    // Industry Chart
+    new Chart(document.getElementById('industryChart'), {
+      type: 'line',
+      data: {
+        labels: ['Software', 'Marketing', 'IT Services', 'Consulting', 'Financial', 'Training'],
+        datasets: [{
+          data: [26.1, 13.0, 9.7, 7.5, 2.6, 2.3],
+          backgroundColor: 'rgba(16, 185, 129, 0.1)',
+          borderColor: '#10B981',
+          borderWidth: 2,
+          fill: true,
+          tension: 0.4,
+          pointBackgroundColor: '#10B981',
+          pointBorderColor: '#0A0A0A',
+          pointBorderWidth: 2,
+          pointRadius: 4,
+          pointHoverRadius: 6
+        }]
+      },
+      options: {
+        ...chartOptions,
+        scales: {
+          y: {
+            beginAtZero: true,
+            grid: { color: 'rgba(45, 45, 45, 0.5)' },
+            ticks: { 
+              color: '#6B7280',
+              callback: v => v + '%'
+            }
+          },
+          x: {
+            grid: { display: false },
+            ticks: { color: '#9CA3AF' }
+          }
+        }
+      }
+    });
+
+    // Company Size Chart
+    new Chart(document.getElementById('sizeChart'), {
+      type: 'polarArea',
+      data: {
+        labels: ['2-10', '11-50', '51-200', '0-1', '10k+'],
+        datasets: [{
+          data: [31.9, 17.3, 8.8, 8.2, 5.5],
+          backgroundColor: [
+            'rgba(16, 185, 129, 0.7)',
+            'rgba(59, 130, 246, 0.7)',
+            'rgba(139, 92, 246, 0.7)',
+            'rgba(245, 158, 11, 0.7)',
+            'rgba(239, 68, 68, 0.7)'
+          ],
+          borderColor: '#0A0A0A',
+          borderWidth: 2
+        }]
+      },
+      options: {
+        ...chartOptions,
+        scales: {
+          r: {
+            beginAtZero: true,
+            grid: { color: 'rgba(45, 45, 45, 0.3)' },
+            ticks: { 
+              display: false
+            }
+          }
+        }
+      }
     });
   </script>
 </body>
